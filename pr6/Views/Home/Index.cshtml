@@ -1,0 +1,107 @@
+﻿@model List<ShopApp.Models.Product>
+
+@{
+    ViewData["Title"] = "Главная";
+}
+
+<div class="text-center mb-5">
+    <h1 class="display-4">Добро пожаловать в SocksShop!</h1>
+    <p class="lead">Лучший выбор качественных носков для любого случая</p>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="alert alert-info">
+            <h4><i class="bi bi-truck"></i> Бесплатная доставка от 3000 руб!</h4>
+        </div>
+    </div>
+</div>
+
+<h2 class="mb-4">Популярные товары</h2>
+
+@if (Model.Any())
+{
+    <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+        @foreach (var product in Model)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-img-top text-center p-3">
+                        <img src="@(string.IsNullOrEmpty(product.ImageUrl) ? "/images/no-image.png" : product.ImageUrl)"
+                             class="img-fluid"
+                             style="max-height: 200px;"
+                             alt="@product.Name">
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">@product.Name</h5>
+                        <p class="card-text text-muted">@product.Category?.Name</p>
+                        <p class="card-text">@product.Description</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="h5 text-primary">@product.Price.ToString("C")</span>
+                            @if (product.StockQuantity > 0)
+                            {
+                                <span class="badge bg-success">В наличии: @product.StockQuantity</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Нет в наличии</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="d-grid gap-2">
+                            <a asp-action="ProductDetails" asp-route-id="@product.ProductId"
+                               class="btn btn-outline-primary">Подробнее</a>
+                            @if (product.StockQuantity > 0 && product.IsAvailable)
+                            {
+                                <form asp-controller="Cart" asp-action="AddToCart" method="post">
+                                    <input type="hidden" name="productId" value="@product.ProductId" />
+                                    <input type="hidden" name="quantity" value="1" />
+                                    <button type="submit" class="btn btn-success w-100">
+                                        <i class="bi bi-cart-plus"></i> В корзину
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-warning">
+        <p>Товары временно отсутствуют. Загляните позже!</p>
+    </div>
+}
+
+<div class="row mt-5">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-truck display-4 text-primary"></i>
+                <h5 class="card-title">Быстрая доставка</h5>
+                <p class="card-text">Доставка по всей России от 2 дней</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-shield-check display-4 text-success"></i>
+                <h5 class="card-title">Гарантия качества</h5>
+                <p class="card-text">Все товары проходят строгий контроль</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="bi bi-arrow-counterclockwise display-4 text-info"></i>
+                <h5 class="card-title">Возврат 30 дней</h5>
+                <p class="card-text">Легкий возврат в течение 30 дней</p>
+            </div>
+        </div>
+    </div>
+</div>
